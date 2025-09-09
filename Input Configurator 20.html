@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Input Card Configurator</title>
+<style>
+  :root{--bg:#0c141c;--panel:#0a1c18;--accent:#4cffb0;--muted:#9aa5a1;--card:#101a1a;--cta:#22c983;}
+  html,body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:#07121a;color:#eafaf0}
+  header{padding:20px;text-align:center;background:#0a1c18;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+  header h1{margin:0;font-size:26px;color:var(--cta);letter-spacing:1px;text-transform:uppercase}
+  .instructions{max-width:900px;margin:20px auto;padding:15px 20px;background:#101a1a;border:1px solid rgba(255,255,255,0.05);border-radius:10px}
+  .instructions h2{margin:0 0 10px;font-size:18px;color:var(--accent)}
+  .instructions p{margin:0 0 12px;font-size:14px;color:#d7e2dd;line-height:1.5}
+  .instructions h3{margin:0 0 8px;font-size:16px;color:var(--cta)}
+  .instructions ul{margin:0;padding-left:20px}
+  .instructions li{margin:6px 0;font-size:14px;color:#d7e2dd;position:relative}
+  .info{color:var(--cta);margin-left:6px;cursor:pointer;font-weight:700}
+  .popup{display:none;position:absolute;left:20px;top:100%;background:#0a1c18;border:1px solid var(--accent);border-radius:6px;
+         padding:8px 12px;font-size:12px;max-width:280px;z-index:5}
+  .popup.visible{display:block}
+
+  .wrap{display:grid;grid-template-columns:1fr 400px;gap:20px;padding:20px;max-width:1360px;margin:0 auto}
+  .pcb-area{background:var(--panel);box-shadow:0 10px 40px rgba(0,0,0,.6);overflow:hidden;text-align:center}
+  .pcb-img{display:block;width:100%;height:auto;margin:0 auto}
+
+  .hotspot-container{margin-top:0}
+  .hotspot-header{color:var(--cta);font-weight:600;text-align:left;margin:10px 0 6px 6px;font-size:13px}
+  .hotspot-section{text-align:center;padding:10px;background:#061312;border-top:1px solid rgba(255,255,255,0.05);position:relative}
+  .hotspot-grid{display:flex;justify-content:space-between;gap:4px;flex-wrap:nowrap;margin-bottom:12px}
+  .hotspot-block{text-align:center;flex:1;min-width:55px}
+  .hotspot-block h4{font-size:10px;font-weight:600;color:var(--muted);margin:0 0 4px;line-height:1.2}
+  .hotspot-stack{display:flex;flex-direction:column;align-items:center;gap:3px}
+  .hotspot{width:60px;height:22px;border-radius:4px;
+           display:flex;align-items:center;justify-content:center;
+           background:rgba(76,255,176,0.10);color:var(--accent);
+           border:1px solid rgba(76,255,176,0.16);font-size:10px;cursor:pointer;transition:all .12s ease}
+  .hotspot:hover{background:rgba(76,255,176,0.20)}
+  .hotspot.active{background:rgba(76,255,176,0.28);border-color:rgba(76,255,176,0.9)}
+  .divider-line{height:2px;background:var(--accent);margin:8px 0;position:relative}
+  .vertical-break{position:absolute;bottom:8px;top:auto;left:50%;width:2px;background:var(--accent);}
+
+  .cta-label{font-size:15px;font-weight:600;color:var(--cta);margin-top:6px}
+  .cta-sub{font-size:12px;color:var(--muted);margin-top:4px;font-style:italic}
+
+  .inspector{background:var(--card);padding:18px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+  .inspector h3{margin:0 0 10px;font-size:16px;color:var(--accent)}
+  label{display:block;color:var(--muted);font-size:12px;margin-top:10px}
+  input[type="text"],select{width:100%;padding:8px 10px;margin-top:6px;border-radius:8px;background:#fff;
+                            border:1px solid #ccc;color:#000;font-size:13px;box-sizing:border-box}
+  input[readonly]{background:#eee;color:#333}
+  select:invalid{color:#777}
+
+  .jsonPane{margin-top:12px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,0.03);}
+  .tablePreview{width:100%;border-collapse:collapse;background:#061312;color:#dfffe5;font-size:13px}
+  .tablePreview th,.tablePreview td{border:1px solid rgba(255,255,255,0.05);padding:6px 8px;text-align:left}
+  .tablePreview th{background:#0b2420;font-weight:600}
+
+  .btn{margin-top:14px;padding:9px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:700;width:100%}
+  .btn.secondary{background:#22c983;color:#022b1e}
+  .note{text-align:center;font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+</style>
+</head>
+<body>
+<header>
+  <h1>Input Card Configurator</h1>
+</header>
+
+<section class="instructions">
+  <h2>Instructions</h2>
+  <p>The Iconix Input Card Configurator makes setting up your new Revo monitoring system easier then ever! Save time and forget the stress of programming on a busy job site or with live animals on the farm. The configurator allows you to pre-program the sensors and equipment you plan to connect to your Revo system once installed. Follow the steps below, click the submit pre-programming button, and get ready to join the REVOlution!</p>
+  <h3>3 Easy Steps!</h3>
+  <ul>
+    <li>Below, click the label you'd like to program. <span class="info" data-msg="Each label (e.g. 1/C, 2/C) matches the markings on the input card and represents two screws on a terminal block. Most sensors or equipment connect with just two wires.">ℹ️</span><div class="popup"></div></li>
+    <li>Assign an output/input type from the drop down menu. <span class="info" data-msg="Choosing a type (e.g. Temperature, Dry Contact) tells the Revo what kind of sensor or device is wired in, so it can read and process it correctly.">ℹ️</span><div class="popup"></div></li>
+    <li>Give the label a custom name! <span class="info" data-msg="This is the name the Revo shows on screen and in the Iconix App. You can always change it later.">ℹ️</span><div class="popup"></div></li>
+  </ul>
+</section>
+
+<div class="wrap">
+  <div>
+    <div class="pcb-area">
+      <img id="pcbImg" src="image 3.png" alt="Revo PCB" class="pcb-img" />
+    </div>
+    <div class="hotspot-container">
+      <div class="hotspot-header">Output/Input Labels</div>
+      <div class="hotspot-section">
+        <div id="hotspotGrid" class="hotspot-grid"></div>
+        <div class="divider-line">
+          <div class="vertical-break"></div>
+        </div>
+        <div class="cta-label">Select a label to begin programming</div>
+        <div class="cta-sub">(Terminal Block 6 provides +12vdc power for certain sensors. It is purposely omitted from the above list and does not require programming)</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="inspector">
+    <h3 id="inspTitle">Programming</h3>
+    <label id="labelLabel" for="inputLabel">Input Label</label>
+    <input id="inputLabel" type="text" readonly />
+    <label id="labelType" for="termType">Input Type</label>
+    <select id="termType" required>
+      <option value="" disabled selected hidden>Select Input Type</option>
+    </select>
+    <label id="labelName" for="inputName">Input Name <span style="color:var(--muted);font-size:12px">(e.g. Temp 1, Water Meter, Static Pressure, etc.)</span></label>
+    <input id="inputName" type="text" />
+
+    <div class="jsonPane" id="jsonPane">
+      <table class="tablePreview" id="tablePreview"></table>
+    </div>
+    <button class="btn secondary" id="exportBtn">Submit Pre-Programming</button>
+    <div class="note">(Please double check your selections in the list above before submitting. This ensures your Revo system shows up exactly how you asked for it!)</div>
+  </aside>
+</div>
+
+<script>
+  const labels=["1/C Out","2/C Out","AC1/C","AC2/C","AC3/C","AC4/C","1/C","2/C","3/C","4/C","5/C","6/C","7/C","8/C","9/C","10/C"];
+  const blocks=labels.map((lbl,i)=>({id:i+1,label:lbl,type:"",name:""}));
+  const hotspotGrid=document.getElementById('hotspotGrid');let currentId=null;
+
+  const allOptions=["Temperature","Dry Contact","Static Pressure","Water Meter","Humidity","Spare"];
+  const acOptions=["Panel Current Sensor","Temperature","Dry Contact"];
+  const analogOptions=["0-10V","10-0V"];
+
+  function buildHotspots(){
+    hotspotGrid.innerHTML='';let blockNumber=1;
+    for(let i=0;i<labels.length;i+=2){
+      if(blockNumber===6){blockNumber++;}
+      const block=document.createElement('div');
+      block.className='hotspot-block';block.innerHTML=`<h4>Terminal Block ${blockNumber}</h4>`;blockNumber++;
+      const stack=document.createElement('div');stack.className='hotspot-stack';
+      [labels[i],labels[i+1]].forEach((lbl,j)=>{const id=i+j+1;const h=document.createElement('div');
+        h.className='hotspot';h.dataset.id=id;h.textContent=lbl;h.addEventListener('click',()=>selectBlock(id,h));
+        stack.appendChild(h);});block.appendChild(stack);hotspotGrid.appendChild(block);}
+  }
+
+  function selectBlock(id,el){
+    currentId=id;document.querySelectorAll('.hotspot').forEach(h=>h.classList.remove('active'));el.classList.add('active');
+    const b=blocks.find(x=>x.id===id);document.getElementById('inspTitle').textContent="Programming "+b.label;
+    if(b.label==="1/C Out"||b.label==="2/C Out"){document.getElementById('labelLabel').textContent="Output Label";
+      document.getElementById('labelType').textContent="Output Type";
+      document.getElementById('labelName').innerHTML='Output Name <span style="color:var(--muted);font-size:12px">(e.g. Light Dimmer, Var. Speed Fan, etc.)</span>';
+    } else {document.getElementById('labelLabel').textContent="Input Label";
+      document.getElementById('labelType').textContent="Input Type";
+      document.getElementById('labelName').innerHTML='Input Name <span style="color:var(--muted);font-size:12px">(e.g. Temp 1, Water Meter, Static Pressure, etc.)</span>';
+    }
+    document.getElementById('inputLabel').value=b.label;buildDropdown(b.label,b.type);
+    document.getElementById('inputName').value=b.name||'';
+  }
+
+  function buildDropdown(label,selected){
+    const sel=document.getElementById('termType');sel.innerHTML='';
+    const placeholder=document.createElement('option');placeholder.value='';placeholder.disabled=true;placeholder.selected=!selected;placeholder.hidden=true;
+    placeholder.textContent=(label==="1/C Out"||label==="2/C Out")?"Select Output Type":"Select Input Type";sel.appendChild(placeholder);
+    let opts=allOptions;if(label==="1/C Out"||label==="2/C Out"){opts=analogOptions;}
+    else if(label.startsWith("AC")){opts=acOptions;}else if(/^[1-9]\/C$|10\/C$/.test(label)){opts=allOptions;}
+    opts.forEach(o=>{const opt=document.createElement('option');opt.value=o;opt.textContent=o;if(o===selected)opt.selected=true;sel.appendChild(opt);});
+    sel.onchange=()=>{if(!currentId)return;const b=blocks.find(x=>x.id===currentId);b.type=sel.value;updatePreview();};
+  }
+
+  document.getElementById('inputName').addEventListener('input',()=>{if(!currentId)return;const b=blocks.find(x=>x.id===currentId);b.name=document.getElementById('inputName').value;updatePreview();});
+  document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(blocks,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download="revo-input-config.json";a.click();};
+
+  function updatePreview(){const tbl=document.getElementById('tablePreview');tbl.innerHTML='';
+    let headRow=document.createElement('tr');["ID","Label","Output Type","Output Name"].forEach(h=>{const th=document.createElement('th');th.textContent=h;headRow.appendChild(th);});tbl.appendChild(headRow);
+    blocks.filter(b=>b.id<=2).forEach(b=>{const tr=document.createElement('tr');[b.id,b.label,b.type||"—",b.name||"—"].forEach(val=>{const td=document.createElement('td');td.textContent=val;tr.appendChild(td);});tbl.appendChild(tr);});
+    headRow=document.createElement('tr');["ID","Label","Input Type","Input Name"].forEach(h=>{const th=document.createElement('th');th.textContent=h;headRow.appendChild(th);});tbl.appendChild(headRow);
+    blocks.filter(b=>b.id>2).forEach(b=>{const tr=document.createElement('tr');[b.id,b.label,b.type||"—",b.name||"—"].forEach(val=>{const td=document.createElement('td');td.textContent=val;tr.appendChild(td);});tbl.appendChild(tr);});
+  }
+  buildHotspots();
+
+  // Info popup logic
+  document.querySelectorAll('.info').forEach(el=>{
+    el.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      document.querySelectorAll('.popup').forEach(p=>p.classList.remove('visible'));
+      const popup=el.nextElementSibling;popup.textContent=el.dataset.msg;popup.classList.add('visible');
+    });
+  });
+  document.addEventListener('click',()=>{document.querySelectorAll('.popup').forEach(p=>p.classList.remove('visible'));});
+</script>
+</body>
+</html>
